@@ -119,6 +119,23 @@ extension NetworkSettingsBuilder {
         }
         return routes
     }
+    
+    // MARK: Excluded Routes
+    private var excludedRoutes4: [IPv4Settings.Route] {
+        var routes = localOptions.excludedRoutes4 ?? []
+        if pullRoutes, let remoteRoutes = remoteOptions.excludedRoutes4 {
+            routes.append(contentsOf: remoteRoutes)
+        }
+        return routes
+    }
+    
+    private var excludedRoutes6: [IPv6Settings.Route] {
+        var routes = localOptions.excludedRoutes6 ?? []
+        if pullRoutes, let remoteRoutes = remoteOptions.excludedRoutes6 {
+            routes.append(contentsOf: remoteRoutes)
+        }
+        return routes
+    }
 
     private var allDNSServers: [String] {
         var servers = localOptions.dnsServers ?? []
@@ -180,9 +197,16 @@ extension NetworkSettingsBuilder {
             neRoutes.append(ipv4Route)
             log.info("Routing.IPv4: Adding route \(r.destination)/\(r.mask) -> \(gw)")
         }
-
         ipv4Settings.includedRoutes = neRoutes
-        ipv4Settings.excludedRoutes = []
+        
+        var neExcludedRoutes: [NEIPv4Route] = []
+        for r in excludedRoutes4 {
+            let excludedRoute = NEIPv4Route(destinationAddress: r.destination, subnetMask: r.mask)
+            neExcludedRoutes.append(excludedRoute)
+            log.info("Routing.IPv4: Excluding route \(r.destination)/\(r.mask)")
+        }
+        ipv4Settings.excludedRoutes = neExcludedRoutes
+        
         return ipv4Settings
     }
 
@@ -208,9 +232,15 @@ extension NetworkSettingsBuilder {
             neRoutes.append(ipv6Route)
             log.info("Routing.IPv6: Adding route \(r.destination)/\(r.prefixLength) -> \(gw)")
         }
-
         ipv6Settings.includedRoutes = neRoutes
-        ipv6Settings.excludedRoutes = []
+        
+        var neExcludedRoutes: [NEIPv6Route] = []
+        for r in excludedRoutes6 {
+            let excludedRoute = NEIPv6Route(destinationAddress: r.destination, networkPrefixLength: r.prefixLength as NSNumber)
+            neExcludedRoutes.append(excludedRoute)
+            log.info("Routing.IPv6: Excluding route \(r.destination)/\(r.prefixLength)")
+        }
+        ipv6Settings.excludedRoutes = neExcludedRoutes
         return ipv6Settings
     }
 

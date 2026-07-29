@@ -259,6 +259,9 @@ extension OpenVPN {
 
         /// The IPv6 routes if `ipv6` is nil.
         public var routes6: [IPv6Settings.Route]?
+        
+        public var excludedRoutes4: [IPv4Settings.Route]?
+        public var excludedRoutes6: [IPv6Settings.Route]?
 
         /// Set false to ignore DNS settings, even when pushed.
         public var isDNSEnabled: Bool?
@@ -368,6 +371,8 @@ extension OpenVPN {
                 ipv6: ipv6,
                 routes4: routes4,
                 routes6: routes6,
+                excludedRoutes4: excludedRoutes4,
+                excludedRoutes6: excludedRoutes6,
                 isDNSEnabled: isDNSEnabled,
                 dnsProtocol: dnsProtocol,
                 dnsServers: dnsServers,
@@ -484,6 +489,9 @@ extension OpenVPN {
 
         /// - Seealso: `ConfigurationBuilder.routes6`
         public let routes6: [IPv6Settings.Route]?
+        
+        public let excludedRoutes4: [IPv4Settings.Route]?
+        public let excludedRoutes6: [IPv6Settings.Route]?
 
         /// - Seealso: `ConfigurationBuilder.isDNSEnabled`
         public let isDNSEnabled: Bool?
